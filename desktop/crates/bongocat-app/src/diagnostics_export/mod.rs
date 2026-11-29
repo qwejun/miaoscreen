@@ -525,6 +525,7 @@ mod tests {
                         // these page-facing paths must not reach it.
                         directory: Some(PathBuf::from("/private/secret/model")),
                         cover: Some(PathBuf::from("/private/secret/model/resources/cover.png")),
+                        skins: Vec::new(),
                     },
                     SettingsModelEntry {
                         id: "broken-private-model".to_owned(),
@@ -536,6 +537,7 @@ mod tests {
                         },
                         directory: None,
                         cover: None,
+                        skins: Vec::new(),
                     },
                 ],
                 error: None,

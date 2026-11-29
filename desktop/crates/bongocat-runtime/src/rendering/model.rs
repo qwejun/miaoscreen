@@ -28,6 +28,10 @@ impl RuntimeRenderer {
         input: ModelInputSnapshot,
     ) -> Result<ModelCommitToken, RuntimeRenderErrorCode> {
         debug_assert!(self.pending.is_none());
+        // A package model replaces whatever the procedural cat left on screen;
+        // the two never share the channel.
+        self.procedural = None;
+        self.procedural_pending = None;
         let mut model = Live2dModel::load(committed)
             .map_err(|error| map_live2d_error(error, RuntimeRenderErrorCode::ModelLoadFailed))?;
         let resources = model.render_resources();

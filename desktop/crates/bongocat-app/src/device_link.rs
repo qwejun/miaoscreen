@@ -18,6 +18,7 @@ use bongocat_audio::MotionAudioSink;
 use bongocat_magneo::protocol::{Align, Font, Overlay, OverlayLine, Rows, Weight};
 use bongocat_magneo::MagneoHandle;
 use bongocat_plugin_service::StatusTextConsumer;
+use bongocat_runtime::{RuntimeClient, RuntimeCommand};
 use bongocat_ui::{
     BannerFont, BannerHot, BannerPools, BannerRows, BannerStyle, DeviceLink, DeviceLinkMode,
     DeviceLinkProblem, DeviceLinkState, DeviceOverlayConfig,
@@ -212,6 +213,10 @@ struct StoredConfig {
     /// the alternative is asking a person to set an environment variable for a
     /// program they double-click.
     adb: Option<String>,
+    /// The picture behind the cat, if the person chose one. Absent means the
+    /// panel keeps its own background, which is what every file written before
+    /// the setting existed asked for.
+    background: Option<String>,
 }
 
 impl StoredConfig {
@@ -275,6 +280,11 @@ impl StoredConfig {
                     secs.clamp(BANNER_HOT_INTERVAL_RANGE.0, BANNER_HOT_INTERVAL_RANGE.1)
                 })
                 .unwrap_or(defaults.banner_hot_interval),
+            // A stored path that no longer names a file is kept rather than
+            // dropped: the model reports that it could not read the picture and
+            // the page still shows what the person chose, which is what lets
+            // them point at a new one instead of wondering where it went.
+            background: self.background.map(std::path::PathBuf::from),
         }
     }
 
@@ -294,6 +304,10 @@ impl StoredConfig {
             banner_custom: Some(config.banner_custom.clone()),
             banner_hot: Some(config.banner_hot.id().to_owned()),
             banner_hot_interval: Some(config.banner_hot_interval),
+            background: config
+                .background
+                .as_ref()
+                .map(|path| path.to_string_lossy().into_owned()),
             link: None,
             strip_layout: Some(STRIP_LAYOUT),
             adb: None,
@@ -308,6 +322,13 @@ pub(crate) struct ProductDeviceLink {
     bind: String,
     port: u16,
     handle: MagneoHandle,
+    /// Where the background change goes.
+    ///
+    /// The picture is part of the model's resources rather than of the strip, so
+    /// this link is only the messenger: the runtime is what re-stages the cat
+    /// with the new picture, and it is the only thing that knows the canvas the
+    /// picture has to fit.
+    runtime: RuntimeClient,
     config: Mutex<DeviceOverlayConfig>,
     mode: Arc<Mutex<DeviceLinkMode>>,
     /// Why the cable path cannot work, or `None` while it can. Shared with the
@@ -364,6 +385,7 @@ impl ProductDeviceLink {
         cx: &mut App,
         address: &str,
         handle: MagneoHandle,
+        runtime: RuntimeClient,
         status_source: Option<StatusTextConsumer>,
     ) -> Arc<Self> {
         let path = Self::config_path();
@@ -387,6 +409,7 @@ impl ProductDeviceLink {
             bind: address.to_owned(),
             port,
             handle,
+            runtime,
             config: Mutex::new(config.clone()),
             mode: Arc::new(Mutex::new(mode)),
             problem: Arc::new(Mutex::new(None)),
@@ -410,6 +433,10 @@ impl ProductDeviceLink {
         if std::env::var_os("CATSCREEN_PREVIEW").is_some() {
             link.handle.set_preview_enabled(true);
         }
+        // The picture outlives the process, so the runtime is told about it even
+        // when nobody opens the page: a restart should come back with the same
+        // background, not a bare panel until the next visit to the settings.
+        link.push_background();
         bongocat_ui::install_device_link(cx, Arc::clone(&link) as Arc<dyn DeviceLink>);
         // Put the panel on the path the settings file asks for. A panel that is
         // already there answers within a restart and nothing happens; one that
@@ -799,6 +826,21 @@ impl ProductDeviceLink {
                 }
             });
     }
+
+    /// Hands the person's picture to the runtime, or takes it away.
+    ///
+    /// An inherent method rather than part of the link's contract with the
+    /// settings window: the page only knows that a background exists and can be
+    /// cleared, while sending it to the runtime is this side's business.
+    fn push_background(&self) {
+        let path = self
+            .config
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .background
+            .clone();
+        let _ = self.runtime.send(RuntimeCommand::SetModelBackground(path));
+    }
 }
 
 /// This machine's address on the network the default route leaves by.
@@ -821,6 +863,13 @@ impl DeviceLink for ProductDeviceLink {
             DeviceLinkMode::Wired => format!("127.0.0.1:{}", self.port),
             DeviceLinkMode::Wireless => self.wireless_address(),
         }
+    }
+
+    fn accepts_background(&self, path: &std::path::Path) -> bool {
+        // The header alone: whether the picture can be decoded is answered when
+        // it is fitted to the canvas, and a file with no readable picture header
+        // will never get that far.
+        image::image_dimensions(path).is_ok()
     }
 
     fn config(&self) -> DeviceOverlayConfig {
@@ -947,9 +996,16 @@ impl DeviceLink for ProductDeviceLink {
             .config
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let background_changed = stored.background != config.background;
         *stored = config.clone();
         drop(stored);
         self.persist();
+        // A new picture is a new set of model resources, which is the one thing
+        // on this page that is not a strip setting: the panel has to be handed a
+        // different scene, so the runtime re-stages the cat.
+        if background_changed {
+            self.push_background();
+        }
     }
 
     fn request_preview(&self, enabled: bool) {

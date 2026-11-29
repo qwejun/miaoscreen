@@ -4,6 +4,12 @@ use super::*;
 
 #[test]
 fn preset_motion_and_expression_resources_load_through_live2d_adapter() {
+    // Loading a model is exactly what a build without the Core cannot do, and
+    // this is the only reason the test would fail on such a build. Skipping is
+    // not hiding a regression: the run says so, once, in the build warning.
+    if !crate::CUBISM_CORE_LINKED {
+        return;
+    }
     use bongocat_model::{ModelId, ModelPackageLimits, PresetModelCatalog};
     use std::path::Path;
 
@@ -26,6 +32,12 @@ fn preset_motion_and_expression_resources_load_through_live2d_adapter() {
 
 #[test]
 fn expression_layers_apply_add_multiply_and_overwrite_to_core_parameters() {
+    // Loading a model is exactly what a build without the Core cannot do, and
+    // this is the only reason the test would fail on such a build. Skipping is
+    // not hiding a regression: the run says so, once, in the build warning.
+    if !crate::CUBISM_CORE_LINKED {
+        return;
+    }
     use bongocat_model::{ModelId, ModelPackageLimits, PresetModelCatalog};
     use std::path::Path;
 
@@ -93,6 +105,12 @@ fn expression_layers_apply_add_multiply_and_overwrite_to_core_parameters() {
 
 #[test]
 fn part_opacity_motion_curves_use_the_core_part_sink() {
+    // Loading a model is exactly what a build without the Core cannot do, and
+    // this is the only reason the test would fail on such a build. Skipping is
+    // not hiding a regression: the run says so, once, in the build warning.
+    if !crate::CUBISM_CORE_LINKED {
+        return;
+    }
     use bongocat_model::{ModelId, ModelPackageLimits, PresetModelCatalog};
     use std::path::Path;
 
@@ -157,6 +175,12 @@ fn part_opacity_motion_curves_use_the_core_part_sink() {
 
 #[test]
 fn model_motion_curves_apply_eye_blink_lip_sync_and_render_opacity() {
+    // Loading a model is exactly what a build without the Core cannot do, and
+    // this is the only reason the test would fail on such a build. Skipping is
+    // not hiding a regression: the run says so, once, in the build warning.
+    if !crate::CUBISM_CORE_LINKED {
+        return;
+    }
     use bongocat_model::{ModelId, ModelPackageLimits, PresetModelCatalog};
     use std::path::Path;
 
@@ -233,6 +257,12 @@ fn model_motion_curves_apply_eye_blink_lip_sync_and_render_opacity() {
 
 #[test]
 fn declared_physics_drives_a_parameter_without_a_model_motion() {
+    // Loading a model is exactly what a build without the Core cannot do, and
+    // this is the only reason the test would fail on such a build. Skipping is
+    // not hiding a regression: the run says so, once, in the build warning.
+    if !crate::CUBISM_CORE_LINKED {
+        return;
+    }
     use bongocat_model::{ModelId, ModelPackageLimits, PresetModelCatalog};
     use serde_json::json;
     use std::fs;
@@ -319,6 +349,12 @@ fn declared_physics_drives_a_parameter_without_a_model_motion() {
 /// no-op.
 #[test]
 fn a_physics_setting_without_an_output_is_skipped_while_the_others_run() {
+    // Loading a model is exactly what a build without the Core cannot do, and
+    // this is the only reason the test would fail on such a build. Skipping is
+    // not hiding a regression: the run says so, once, in the build warning.
+    if !crate::CUBISM_CORE_LINKED {
+        return;
+    }
     use bongocat_model::{ModelId, ModelPackageLimits, PresetModelCatalog};
     use serde_json::json;
     use std::fs;

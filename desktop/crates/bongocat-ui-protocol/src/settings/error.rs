@@ -39,6 +39,11 @@ pub enum SettingsErrorCode {
     ModelDeleteFailed,
     DiagnosticsExportFailed,
     SoftwareInfoCopyFailed,
+    /// The picture the person chose for the round panel could not be read as
+    /// one. Reported where it is chosen rather than where it is fitted, because
+    /// the panel is a metre away and a background that silently does not appear
+    /// is indistinguishable from one that was never stored.
+    DeviceBackgroundInvalid,
     ExternalLinkOpenFailed,
     LogLocationOpenFailed,
     StartupItemUpdateFailed,
@@ -51,7 +56,7 @@ pub enum SettingsErrorCode {
 }
 
 impl SettingsErrorCode {
-    pub const ALL: [Self; 42] = [
+    pub const ALL: [Self; 43] = [
         Self::ServiceUnavailable,
         Self::SnapshotOutdated,
         Self::RuntimeUnavailable,
@@ -85,6 +90,7 @@ impl SettingsErrorCode {
         Self::ModelDeleteFailed,
         Self::DiagnosticsExportFailed,
         Self::SoftwareInfoCopyFailed,
+        Self::DeviceBackgroundInvalid,
         Self::ExternalLinkOpenFailed,
         Self::LogLocationOpenFailed,
         Self::StartupItemUpdateFailed,
@@ -131,6 +137,7 @@ impl SettingsErrorCode {
             Self::ModelDeleteFailed => "model_delete_failed",
             Self::DiagnosticsExportFailed => "diagnostics_export_failed",
             Self::SoftwareInfoCopyFailed => "software_info_copy_failed",
+            Self::DeviceBackgroundInvalid => "device_background_invalid",
             Self::ExternalLinkOpenFailed => "external_link_open_failed",
             Self::LogLocationOpenFailed => "log_location_open_failed",
             Self::StartupItemUpdateFailed => "startup_item_update_failed",
@@ -195,6 +202,9 @@ impl SettingsError {
             SettingsErrorCode::ModelTitleInvalid => "The model name is not usable",
             SettingsErrorCode::ModelCoverInvalid => "Cover image must be a PNG file",
             SettingsErrorCode::ModelCoverUpdateFailed => "Model cover could not be updated",
+            SettingsErrorCode::DeviceBackgroundInvalid => {
+                "Background must be a PNG or JPEG file"
+            }
             SettingsErrorCode::ModelSourcePickerUnavailable => {
                 "The file dialog could not be completed. Try again."
             }

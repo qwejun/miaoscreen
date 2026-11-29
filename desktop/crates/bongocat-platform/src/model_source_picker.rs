@@ -31,6 +31,13 @@ use objc2_app_kit::NSApplication;
 /// settings service validates the selected bytes themselves.
 const COVER_EXTENSIONS: [&str; 1] = ["png"];
 
+/// What the background dialog offers: the two formats a photograph is likely to
+/// be in, plus the one a screenshot is saved as.
+///
+/// A filter, not a rule — the picture is decoded when it is fitted to the
+/// canvas, and that is where a file that cannot be read is reported.
+const PICTURE_EXTENSIONS: [&str; 3] = ["png", "jpg", "jpeg"];
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ModelSourcePickerOutcome {
     Selected(PathBuf),
@@ -167,6 +174,48 @@ where
         match rfd::FileDialog::new()
             .set_can_create_directories(false)
             .add_filter("Cover image", &COVER_EXTENSIONS)
+            .pick_file()
+        {
+            Some(path) => validate_selected_image(path),
+            None => Ok(ModelSourcePickerOutcome::Cancelled),
+        }
+    })
+}
+
+/// Let the user choose a picture for the round panel's background.
+///
+/// The same dialog and the same outcome vocabulary as the cover picker: whether
+/// the bytes decode is decided where the picture is fitted, not here.
+#[cfg(target_os = "macos")]
+pub(crate) fn pick_picture<F>(on_complete: F) -> Result<(), ModelSourcePickerError>
+where
+    F: FnOnce(Result<ModelSourcePickerOutcome, ModelSourcePickerError>) + Send + 'static,
+{
+    let mtm = MainThreadMarker::new().ok_or(ModelSourcePickerError::WrongThread)?;
+    if !asynchronous_sheet_is_available(mtm) {
+        return Err(ModelSourcePickerError::BackendUnavailable);
+    }
+    let task = autoreleasepool(|_| {
+        rfd::AsyncFileDialog::new()
+            .set_can_create_directories(false)
+            .add_filter("Picture", &PICTURE_EXTENSIONS)
+            .pick_file()
+    });
+    spawn_picker_worker(on_complete, move || match async_io::block_on(task) {
+        Some(handle) => validate_selected_image(handle.path().to_path_buf()),
+        None => Ok(ModelSourcePickerOutcome::Cancelled),
+    })
+}
+
+#[cfg(target_os = "windows")]
+pub(crate) fn pick_picture<F>(on_complete: F) -> Result<(), ModelSourcePickerError>
+where
+    F: FnOnce(Result<ModelSourcePickerOutcome, ModelSourcePickerError>) + Send + 'static,
+{
+    spawn_picker_worker(on_complete, || {
+        match rfd::FileDialog::new()
+            .set_can_create_directories(false)
+            .add_filter("Picture", &PICTURE_EXTENSIONS)
             .pick_file()
         {
             Some(path) => validate_selected_image(path),

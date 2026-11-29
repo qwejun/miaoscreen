@@ -12,6 +12,52 @@ use bongocat_model_store::{ModelStoreInputMode, MverInputMode};
 /// The preset model that is always available as the final startup fallback.
 pub(crate) const STANDARD_PRESET_MODEL_ID: &str = "standard";
 
+/// The id that selects the procedural cat instead of a model package.
+///
+/// A skin travels in the id — `kurocat`, `kurocat-7` — because the selection is
+/// one string in the configuration and there is no package directory to hold a
+/// second setting. [`procedural_appearance`] is the only reader of that spelling.
+pub(crate) const KUROCAT_MODEL_ID: &str = "kurocat";
+
+/// The name the card shows until the user renames it.
+///
+/// Spelled apart from the id because the id is what a configuration file carries
+/// and the name is what the page draws; the two are the same word here only
+/// because the skin has no other name of its own.
+pub(crate) const KUROCAT_MODEL_TITLE: &str = "KuroCat";
+
+/// The appearance a selected id names, or `None` when the id is an ordinary
+/// model.
+///
+/// The suffix is the look's index in [`bongocat_kurocat::Appearance::COUNT`], so
+/// every combination the reference ships is addressable without a schema of its
+/// own. An id whose suffix does not parse is not the cat at all: it is a package
+/// id that happens to start with the same word, and treating it as a skin would
+/// hide the package behind it.
+pub(crate) fn procedural_appearance(id: &str) -> Option<bongocat_kurocat::Appearance> {
+    let suffix = id.strip_prefix(KUROCAT_MODEL_ID)?;
+    match suffix {
+        "" => Some(bongocat_kurocat::Appearance::default()),
+        _ => suffix
+            .strip_prefix('-')?
+            .parse::<u8>()
+            .ok()
+            .and_then(bongocat_kurocat::Appearance::from_key),
+    }
+}
+
+/// The id that selects one look.
+///
+/// Every look is spelled with its key, the first one included: the product
+/// writes `kurocat-0`, never the bare `kurocat`. The bare id still resolves,
+/// because it is what a hand-edited configuration most plausibly says, but
+/// nothing here produces it — a card that shows the selected look has to show
+/// the id the next selection of that same look would also produce, or pressing
+/// the current skin would look like switching to a different model.
+pub(crate) fn procedural_model_id(appearance: bongocat_kurocat::Appearance) -> String {
+    format!("{KUROCAT_MODEL_ID}-{}", appearance.key())
+}
+
 pub(crate) const fn model_input_mode_from_mver(mode: MverInputMode) -> ModelInputMode {
     match mode {
         MverInputMode::Standard => ModelInputMode::Standard,

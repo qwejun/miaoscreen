@@ -302,6 +302,14 @@ pub(super) fn content(
                     cx,
                     tokens,
                 ));
+            // A model that offers other looks says so here, between its name and
+            // its controls, where the choice is about this card rather than about
+            // the catalog.
+            let card = if entry.skins.is_empty() {
+                card
+            } else {
+                card.child(model_skin_row(&entry, cx, index, tokens))
+            };
             match editing {
                 Some(draft) => card
                     .child(edit_model_card_actions(draft, window, cx, language, tokens))
@@ -600,6 +608,57 @@ fn model_card_title_field(
         // card keeping its height is only half of the claim, the other half
         // being that the field is the title row rather than something inside it.
         .test_support()
+}
+
+/// The other looks a model offers, as a row of choices.
+///
+/// A package is one picture and never has this row. A model a build paints
+/// rather than loads does, and this is where its looks are reachable without
+/// editing a configuration file. Nothing here knows what a skin *is*: each one
+/// carries the id of an ordinary model, so choosing a look is the same selection
+/// as choosing the card of a model that happened to look that way — including the
+/// wait, the failure reporting and the remembering of the choice, which the
+/// selection path already does for every card.
+///
+/// The selected look is marked twice over, by border and by text colour, because
+/// the row is also the card's only statement of which look it currently shows.
+fn model_skin_row(
+    entry: &SettingsModelEntry,
+    cx: &mut Context<SettingsView>,
+    index: usize,
+    tokens: Tokens,
+) -> Stateful<Div> {
+    let mut row = div()
+        .id(("model-skins", index))
+        .flex()
+        .flex_wrap()
+        .gap_1()
+        .w_full();
+    for (position, skin) in entry.skins.iter().enumerate() {
+        let selected = skin.id == entry.id;
+        let model = SettingsModelKey {
+            id: skin.id.clone(),
+            origin: entry.origin,
+        };
+        row = row.child(
+            div()
+                .id(("model-skin", index.saturating_mul(16).saturating_add(position)))
+                .px_2()
+                .py_1()
+                .rounded_md()
+                .border_1()
+                .border_color(if selected { tokens.accent } else { tokens.border })
+                .text_sm()
+                .text_color(if selected { tokens.accent } else { tokens.text })
+                .cursor_pointer()
+                .hover(|style| style.border_color(tokens.accent))
+                .child(skin.title.clone())
+                .on_click(cx.listener(move |view, _, _, cx| {
+                    view.select_model(model.clone(), cx);
+                })),
+        );
+    }
+    row
 }
 
 /// The action row of a card.

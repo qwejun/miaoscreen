@@ -50,7 +50,7 @@ pub use input_diagnostics::{
 pub use logging::{SettingsLanguage, SettingsLogLevel, SettingsLogging};
 pub use model_catalog::{
     SettingsModelAvailability, SettingsModelBehavior, SettingsModelCatalog, SettingsModelEntry,
-    SettingsModelKey, SettingsModelOrigin,
+    SettingsModelKey, SettingsModelOrigin, SettingsModelSkin,
 };
 pub use model_diagnostic::{SettingsModelCatalogError, SettingsModelDiagnostic};
 pub use model_import::{

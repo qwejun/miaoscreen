@@ -4,6 +4,12 @@ use super::*;
 
 #[test]
 fn all_preset_models_produce_stable_drawable_snapshots() {
+    // Loading a model is exactly what a build without the Core cannot do, and
+    // this is the only reason the test would fail on such a build. Skipping is
+    // not hiding a regression: the run says so, once, in the build warning.
+    if !crate::CUBISM_CORE_LINKED {
+        return;
+    }
     for id in ["standard", "keyboard", "gamepad"] {
         let committed = preset_model(id);
         let mut model = crate::Live2dModel::load(&committed).expect("load Cubism model");
@@ -29,6 +35,12 @@ fn all_preset_models_produce_stable_drawable_snapshots() {
 
 #[test]
 fn preset_core_models_survive_repeated_load_update_and_drop_cycles() {
+    // Loading a model is exactly what a build without the Core cannot do, and
+    // this is the only reason the test would fail on such a build. Skipping is
+    // not hiding a regression: the run says so, once, in the build warning.
+    if !crate::CUBISM_CORE_LINKED {
+        return;
+    }
     for id in ["standard", "keyboard", "gamepad"] {
         let committed = preset_model(id);
         let moc_path = committed.root().join(&committed.index().moc);

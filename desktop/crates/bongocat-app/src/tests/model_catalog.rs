@@ -373,6 +373,12 @@ fn configured_installed_model_deletion_falls_back_before_restart_activation() {
 
 #[test]
 fn rejected_gpu_model_switch_restores_the_previous_config_selection() {
+    // This test drives a real model package through the runtime, and a build
+    // without the Cubism Core cannot load one. That is a fact about the build,
+    // not a regression: the run reports it once, in the build warning.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+        return;
+    }
     let base = tempdir().expect("temp directory");
     let layout = StorageLayout::under(base.path(), BUILD_ENVIRONMENT);
     let config_path = layout.config.clone();

@@ -413,6 +413,7 @@ impl SettingsView {
             device_preview_revision: 0,
             device_preview_ticker: false,
             device_preview_pending: false,
+            device_background_picking: false,
             device_preview_page: false,
             device_link_state: super::DeviceLinkState::Waiting,
             device_live_link: None,

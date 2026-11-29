@@ -5,6 +5,7 @@ members = [
     "crates/bongocat-audio",
     "crates/bongocat-i18n",
     "crates/bongocat-input",
+    "crates/bongocat-kurocat",
     "crates/bongocat-ui-protocol",
     "crates/bongocat-live2d-playback",
     "crates/bongocat-live2d-render",
@@ -52,7 +53,7 @@ gpui-kit = "=0.7.3"
 gpui-pre-reqwest-client = { version = "=0.3.9", default-features = false }
 gilrs = { git = "https://github.com/ayangweb/gilrs", rev = "c7e97f54e9e4b10ff89d3527560a22f6817329ea", default-features = false }
 rust-i18n = "=4.2.4"
-image = { version = "=0.25.10", default-features = false, features = ["png"] }
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg"] }
 libc = "=0.2.190"
 muda = { version = "=0.21.2", default-features = false }
 opener = { version = "=0.9.0", features = ["reveal"] }
@@ -77,6 +78,7 @@ zip = { version = "=9.0.2", default-features = false, features = ["deflate-flate
 
 bongocat-config = { path = "crates/bongocat-config" }
 bongocat-input = { path = "crates/bongocat-input" }
+bongocat-kurocat = { path = "crates/bongocat-kurocat" }
 bongocat-ui-protocol = { path = "crates/bongocat-ui-protocol" }
 bongocat-live2d-playback = { path = "crates/bongocat-live2d-playback" }
 bongocat-live2d-render = { path = "crates/bongocat-live2d-render" }
@@ -108,7 +110,11 @@ print_stderr = "deny"
 print_stdout = "deny"
 
 [profile.dev]
-debug = true
+# Line tables rather than full debug info. Nothing here is stepped through in a
+# debugger, and the difference is not cosmetic: full debug info is what turns a
+# 30 MB binary into a 100 MB one, and every one of those bytes has to be written
+# to the PDB at link time. Backtraces keep their file and line.
+debug = 1
 incremental = true
 panic = "unwind"
 

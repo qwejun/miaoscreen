@@ -331,7 +331,8 @@
       "dock_icon_update_failed": "Could not update the Dock icon.",
       "window_hide_failed": "Settings window could not be hidden",
       "window_layout_save_failed": "The window layout could not be saved",
-      "application_shutdown_failed": "MiaoScreen could not close completely"
+      "application_shutdown_failed": "MiaoScreen could not close completely",
+      "device_background_invalid": "That picture could not be opened"
     }
   },
   "settings": {
@@ -505,6 +506,12 @@
       "preview": {
         "title": "Preview",
         "waiting": "Waiting for the panel…"
+      },
+      "background": {
+        "label": "Background",
+        "choose": "Choose…",
+        "clear": "Clear",
+        "none": "None"
       }
     },
     "models": {

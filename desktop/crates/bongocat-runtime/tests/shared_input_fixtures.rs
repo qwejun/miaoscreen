@@ -558,6 +558,12 @@ fn fixture_motion(motion_id: &str) -> MotionId {
 
 #[test]
 fn model_motion_expression_audio_fixture_matches_product_runtime() {
+    // The fixture expects rendered frames, which need a model package — and a
+    // build without the Cubism Core cannot load one. A fact about the build, not
+    // a regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+        return;
+    }
     let root = repository_root().join("shared/fixtures");
     let sequence = load(root.join("input-sequences/model-motion-expression-audio.json"));
     let expected = load(root.join("expected-state/model-motion-expression-audio.json"));

@@ -33,6 +33,7 @@ mod lifecycle;
 mod model;
 mod model_input;
 mod motion;
+mod procedural;
 mod state;
 #[cfg(test)]
 mod tests;
@@ -40,6 +41,7 @@ mod tests;
 pub(crate) use automatic::*;
 pub(crate) use error::*;
 pub(crate) use model_input::*;
+pub(crate) use procedural::*;
 pub(crate) use state::*;
 
 // The public surface. A `pub(crate)` glob narrows everything it carries, so

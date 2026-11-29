@@ -6,7 +6,9 @@
 use super::*;
 
 use super::error_mapping::*;
-use crate::model_listing::preset_model_title;
+use crate::model_listing::{
+    KUROCAT_MODEL_TITLE, procedural_appearance, procedural_model_id, preset_model_title,
+};
 
 pub(super) const fn settings_import_progress(
     progress: ModelImportProgress,
@@ -25,17 +27,78 @@ pub(super) const fn settings_import_progress(
 
 pub(super) fn settings_model_catalog(application: &Application) -> SettingsModelCatalog {
     match application.model_catalog() {
-        Ok(entries) => SettingsModelCatalog {
-            entries: entries
-                .into_iter()
-                .map(|entry| settings_model_entry(application, entry))
-                .collect(),
-            error: None,
-        },
+        Ok(entries) => {
+            let mut projected = Vec::with_capacity(entries.len() + 1);
+            // The procedural cat is not a package the catalog scans, so the page
+            // would have no way to show it at all. It goes first because it is
+            // the one model a build always has and the one a new user is most
+            // likely to want; the rest keep the order the catalog reports.
+            projected.push(settings_kurocat_entry(application));
+            projected.extend(
+                entries
+                    .into_iter()
+                    .map(|entry| settings_model_entry(application, entry)),
+            );
+            SettingsModelCatalog {
+                entries: projected,
+                error: None,
+            }
+        }
         Err(_) => SettingsModelCatalog {
             entries: Vec::new(),
             error: Some(SettingsModelCatalogError::Unavailable),
         },
+    }
+}
+
+/// The card for the procedural cat.
+///
+/// Its identity is whichever look is selected, so the card the user pressed is
+/// still the card that reads as active once the switch lands; the row of skins
+/// under it names the other looks by id, and picking one is an ordinary model
+/// selection rather than a command of its own.
+///
+/// It carries no directory: there is no folder to open, nothing to rename in one
+/// and nothing to delete, and the page derives each of those affordances from
+/// exactly that. Its picture is the only thing drawn from disk.
+fn settings_kurocat_entry(application: &Application) -> SettingsModelEntry {
+    let selected = application
+        .config()
+        .model
+        .selected_model
+        .as_ref()
+        .and_then(|record| procedural_appearance(&record.id));
+    let appearance = selected.unwrap_or_default();
+    let id = procedural_model_id(appearance);
+    let skins = bongocat_kurocat::CoatTheme::ALL
+        .into_iter()
+        .map(|coat| SettingsModelSkin {
+            id: procedural_model_id(bongocat_kurocat::Appearance {
+                coat,
+                ..appearance
+            }),
+            title: coat.name().to_owned(),
+        })
+        .collect();
+    SettingsModelEntry {
+        title: application
+            .recorded_model_title(ModelOrigin::Preset, &id)
+            .map(str::to_owned)
+            .unwrap_or_else(|| KUROCAT_MODEL_TITLE.to_owned()),
+        cover: application.kurocat_cover_path(&id, appearance.coat),
+        // Every look is addressable by its own id, and the bare `kurocat` means
+        // the first one — which is also what a catalog with nothing selected
+        // would show, so the card can be pressed without first being configured.
+        id,
+        // The cat sits at a keyboard, so the page's own badge already describes
+        // it; nothing here needs a second notion of what it reacts to.
+        input_mode: Some(SettingsModelMode::Keyboard),
+        origin: SettingsModelOrigin::BuiltIn,
+        availability: SettingsModelAvailability::Ready {
+            behaviors: Vec::new(),
+        },
+        directory: None,
+        skins,
     }
 }
 
@@ -134,6 +197,9 @@ pub(super) fn settings_model_entry(
         availability,
         directory,
         cover,
+        // A package is one picture: switching looks inside one is not a thing the
+        // package format has, so the row of choices is empty here.
+        skins: Vec::new(),
     }
 }
 

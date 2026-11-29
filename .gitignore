@@ -35,3 +35,20 @@ desktop/vendor/cubism/
 
 # 本机旧版本与发布产物备份，不进仓库
 /backup/
+
+# 上游 KuroCat 参考仓库（带自己的 .git，14 MB），只用来对照画法和形态
+/KuroCat/
+
+# 调外观时在仓库根目录留下的对比截图：原版与本地各裁一格、放大图、探针图。
+# 它们是看图的中间产物，不是素材，最终稿在 desktop/resources/ 下。
+/*.png
+
+# 一次性脚本与探针：禁用的旧构建脚本存档、换 target 目录的试验脚本
+/*.disabled
+/probe-target-dir.ps1
+
+# 改 painter 时临时抄下来的字形表
+/glyphs_new.rs
+
+# 盯面板重绘时从 exe 里抄出来的日志
+/panel-log.txt

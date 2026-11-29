@@ -32,6 +32,7 @@ use std::{
 };
 use tempfile::tempdir;
 
+mod kurocat_model;
 mod lifecycle;
 mod model_import;
 mod models;

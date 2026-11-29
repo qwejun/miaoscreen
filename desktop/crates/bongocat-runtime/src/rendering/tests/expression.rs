@@ -34,6 +34,12 @@ fn expression_clip() -> ExpressionClip {
 /// place, so the model lands back on the face it wears with no expression applied.
 #[test]
 fn clearing_the_expression_stack_returns_the_model_to_its_default_face() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (bootstrap, _consumer) = RuntimeRenderer::channel();
     let mut renderer = RuntimeRenderer::start(bootstrap);
     let token = renderer
@@ -105,6 +111,12 @@ fn clearing_the_expression_stack_returns_the_model_to_its_default_face() {
 /// fade is still running and there is nothing left for the second one to close.
 #[test]
 fn clearing_twice_is_the_same_as_clearing_once() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (bootstrap, _consumer) = RuntimeRenderer::channel();
     let mut renderer = RuntimeRenderer::start(bootstrap);
     let token = renderer

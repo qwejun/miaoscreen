@@ -331,7 +331,8 @@
       "dock_icon_update_failed": "Impossible de mettre à jour l’icône du Dock.",
       "window_hide_failed": "La fenêtre des paramètres n’a pas pu être masquée",
       "window_layout_save_failed": "La disposition des fenêtres n’a pas pu être enregistrée",
-      "application_shutdown_failed": "MiaoScreen n’a pas pu se fermer complètement"
+      "application_shutdown_failed": "MiaoScreen n’a pas pu se fermer complètement",
+      "device_background_invalid": "Impossible d'ouvrir cette image"
     }
   },
   "settings": {
@@ -505,6 +506,12 @@
       "preview": {
         "title": "Aperçu",
         "waiting": "En attente de l'écran…"
+      },
+      "background": {
+        "label": "Image de fond",
+        "choose": "Choisir une image…",
+        "clear": "Effacer",
+        "none": "Aucune"
       }
     },
     "models": {

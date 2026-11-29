@@ -38,6 +38,27 @@ pub struct SettingsModelEntry {
     /// cover is an ordinary package, so the page renders a placeholder instead
     /// of treating the entry as degraded.
     pub cover: Option<PathBuf>,
+    /// The looks this model offers besides itself, in the order they should be
+    /// offered, or empty for a model that is one picture.
+    ///
+    /// A package is one model with one appearance, so a package's list is empty.
+    /// A model a build paints rather than loads has no package to switch inside,
+    /// and its looks are what the user would otherwise have to edit a
+    /// configuration file to reach — so they travel with the entry and the page
+    /// renders them as a row of choices. Each [`SettingsModelSkin::id`] is an
+    /// ordinary model id: picking one selects it the same way picking any card
+    /// does, and the page needs no separate command for it.
+    pub skins: Vec<SettingsModelSkin>,
+}
+
+/// One look of a model that has more than one.
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct SettingsModelSkin {
+    /// The model id that selects this look.
+    pub id: String,
+    /// The look's own name. Like a package's title, it is the name the artwork
+    /// gives itself rather than a translated phrase.
+    pub title: String,
 }
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]

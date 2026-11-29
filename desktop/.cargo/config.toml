@@ -1,0 +1,11 @@
+# Windows spends most of a debug build in the linker: `link.exe` writes the
+# debug-info database for a ~100 MB binary section by section, on one thread.
+# rust-lld ships inside the Rust toolchain (no install, no PATH entry - rustc
+# looks it up in the sysroot), links the same objects into the same binary, and
+# does it in parallel. Verified on this machine with a scratch crate: the binary
+# builds and runs.
+#
+# Changing the linker invalidates every compiled unit once. That cost is paid
+# the first time this file is honoured, not on every build after it.
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld"

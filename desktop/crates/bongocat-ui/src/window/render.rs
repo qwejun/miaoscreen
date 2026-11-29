@@ -331,6 +331,12 @@ impl Render for SettingsView {
         let device_address = device_page::device_link(cx)
             .map(|link| link.address())
             .unwrap_or_default();
+        let background_label = self
+            .device_config()
+            .background
+            .as_ref()
+            .and_then(|path| path.file_name())
+            .map(|name| name.to_string_lossy().into_owned());
         // The snapshot stream costs the panel a full framebuffer read-back and a
         // JPEG encode, so it is not kept running: one picture is asked for when
         // this page becomes visible, and another whenever a strip setting changes
@@ -564,6 +570,73 @@ impl Render for SettingsView {
                             ],
                             &device_keywords,
                         )),
+                    // The picture behind the cat. It is not a strip setting: it
+                    // travels with the model's resources, so the panel only
+                    // loads it when the cat is staged - which is why the row
+                    // lives above the strip, next to the connection, rather
+                    // than inside it.
+                    SettingGroup::new()
+                        .title(bongocat_i18n::text(
+                            language.catalog_locale(),
+                            "settings.device_screen.background.label",
+                        ))
+                        .items(vec![SettingItem::new(
+                            // The row's own label is the file the panel is
+                            // showing, because that is the one fact the buttons
+                            // change.
+                            background_label
+                                .clone()
+                                .unwrap_or_else(|| {
+                                    bongocat_i18n::text(
+                                        language.catalog_locale(),
+                                        "settings.device_screen.background.none",
+                                    )
+                                    .to_owned()
+                                }),
+                            SettingField::element({
+                                let view = view_entity.clone();
+                                let locale = language.catalog_locale();
+                                move |options: &RenderOptions, _: &mut Window, app: &mut App| {
+                                    let has_picture = view
+                                        .read(app)
+                                        .device_config()
+                                        .background
+                                        .is_some();
+                                    let mut row = div().flex().items_center().gap_2();
+                                    let choose_view = view.clone();
+                                    row = row.child(
+                                        Button::new("device-background-choose")
+                                            .label(bongocat_i18n::text(
+                                                locale,
+                                                "settings.device_screen.background.choose",
+                                            ))
+                                            .with_size(options.size())
+                                            .on_click(move |_, _, app| {
+                                                choose_view.update(app, |view, cx| {
+                                                    view.choose_device_background(cx);
+                                                });
+                                            }),
+                                    );
+                                    if has_picture {
+                                        let clear_view = view.clone();
+                                        row = row.child(
+                                            Button::new("device-background-clear")
+                                                .label(bongocat_i18n::text(
+                                                    locale,
+                                                    "settings.device_screen.background.clear",
+                                                ))
+                                                .with_size(options.size())
+                                                .on_click(move |_, _, app| {
+                                                    clear_view.update(app, |view, cx| {
+                                                        view.clear_device_background(cx);
+                                                    });
+                                                }),
+                                        );
+                                    }
+                                    row.into_any_element()
+                                }
+                            }),
+                        )]),
                     SettingGroup::new()
                         .title(bongocat_i18n::text(
                             language.catalog_locale(),

@@ -4,6 +4,12 @@ use super::*;
 
 #[test]
 fn preset_product_parameters_resolve_and_drive_drawables() {
+    // Loading a model is exactly what a build without the Core cannot do, and
+    // this is the only reason the test would fail on such a build. Skipping is
+    // not hiding a regression: the run says so, once, in the build warning.
+    if !crate::CUBISM_CORE_LINKED {
+        return;
+    }
     for id in ["standard", "keyboard", "gamepad"] {
         let committed = preset_model(id);
         let mut model = crate::Live2dModel::load(&committed).expect("load Cubism model");
@@ -97,6 +103,12 @@ fn preset_product_parameters_resolve_and_drive_drawables() {
 
 #[test]
 fn additive_parameter_updates_preserve_the_reference_breath_semantics() {
+    // Loading a model is exactly what a build without the Core cannot do, and
+    // this is the only reason the test would fail on such a build. Skipping is
+    // not hiding a regression: the run says so, once, in the build warning.
+    if !crate::CUBISM_CORE_LINKED {
+        return;
+    }
     let committed = preset_model("standard");
     let moc_path = committed.root().join(&committed.index().moc);
     let mut core = CoreModel::load(&moc_path).expect("load Cubism model");
@@ -127,6 +139,12 @@ fn additive_parameter_updates_preserve_the_reference_breath_semantics() {
 
 #[test]
 fn parameter_updates_reject_non_finite_and_report_unsupported_ids() {
+    // Loading a model is exactly what a build without the Core cannot do, and
+    // this is the only reason the test would fail on such a build. Skipping is
+    // not hiding a regression: the run says so, once, in the build warning.
+    if !crate::CUBISM_CORE_LINKED {
+        return;
+    }
     let committed = preset_model("keyboard");
     let mut model = crate::Live2dModel::load(&committed).expect("load Cubism model");
     let error = model

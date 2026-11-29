@@ -44,6 +44,12 @@ fn runtime_owns_the_committed_installed_model() {
 
 #[test]
 fn runtime_worker_owns_model_evaluation_and_render_publication() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (owner, consumer) = RuntimeOwner::start_with_rendering(true, 8);
     let client = owner.client();
     client.wait_for_revision(1, TIMEOUT).expect("runtime ready");
@@ -107,6 +113,12 @@ fn runtime_worker_owns_model_evaluation_and_render_publication() {
 
 #[test]
 fn reliable_input_bypasses_deferred_commands_during_model_preparation() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (owner, consumer) = RuntimeOwner::start_with_rendering(true, 8);
     let client = owner.client();
     client.wait_for_revision(1, TIMEOUT).expect("runtime ready");
@@ -144,6 +156,12 @@ fn reliable_input_bypasses_deferred_commands_during_model_preparation() {
 
 #[test]
 fn cpu_and_gpu_model_failures_preserve_the_active_model_and_bindings() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let data = tempdir().expect("data root");
     let store = ModelStore::new(
         data.path().join("models"),

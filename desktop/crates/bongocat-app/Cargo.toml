@@ -19,6 +19,7 @@ bongocat-audio.workspace = true
 bongocat-config.workspace = true
 bongocat-i18n.workspace = true
 bongocat-input.workspace = true
+bongocat-kurocat.workspace = true
 bongocat-ui-protocol.workspace = true
 bongocat-live2d-render.workspace = true
 bongocat-model-store.workspace = true
@@ -34,6 +35,10 @@ bongocat-runtime.workspace = true
 bongocat-storage.workspace = true
 bongocat-ui.workspace = true
 bongocat-update.workspace = true
+# Only for the header probe that decides whether the picture a person picked for
+# the round panel is a picture at all; the fitting itself happens in the model,
+# which already decodes.
+image.workspace = true
 # Only for its re-exported `reqwest`: the blocking client the trending-banner
 # fetch uses is the same one the plugin manager already links, so this adds no
 # new TLS stack and no second HTTP implementation to the binary.

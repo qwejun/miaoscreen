@@ -4,6 +4,12 @@ use super::*;
 
 #[test]
 fn motion_commands_use_priority_identity_and_injectable_time() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_audio_and_clock(
         true,
@@ -183,6 +189,12 @@ fn motion_commands_use_priority_identity_and_injectable_time() {
 
 #[test]
 fn shortcut_action_dispatch_reuses_typed_motion_and_expression_commands() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (owner, consumer) = RuntimeOwner::start_with_rendering(true, 8);
     let client = owner.client();
     client.wait_for_revision(1, TIMEOUT).expect("runtime ready");
@@ -241,6 +253,12 @@ fn shortcut_action_dispatch_reuses_typed_motion_and_expression_commands() {
 /// motion until another request replaces it or an explicit stop removes it.
 #[test]
 fn shortcut_motion_holds_its_final_pose_after_one_cycle() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_and_clock(
         true,
@@ -366,6 +384,12 @@ fn shortcut_motion_holds_its_final_pose_after_one_cycle() {
 
 #[test]
 fn elapsed_one_shot_settles_before_the_next_rendered_frame() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_and_clock(
         true,
@@ -444,6 +468,12 @@ fn elapsed_one_shot_settles_before_the_next_rendered_frame() {
 
 #[test]
 fn preview_motion_holds_its_final_pose_after_one_cycle() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_and_clock(
         true,
@@ -491,6 +521,12 @@ fn preview_motion_holds_its_final_pose_after_one_cycle() {
 
 #[test]
 fn stopped_motion_fades_without_a_jump_and_duplicate_stop_does_not_restart_it() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (_catalog, model) = preset_model_with_motion_fade_out(1.0);
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_and_clock(
@@ -591,6 +627,12 @@ fn stopped_motion_fades_without_a_jump_and_duplicate_stop_does_not_restart_it() 
 
 #[test]
 fn expression_commands_crossfade_and_preserve_the_active_expression_on_error() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_and_clock(
         true,
@@ -693,6 +735,12 @@ fn expression_commands_crossfade_and_preserve_the_active_expression_on_error() {
 /// through the renderer rather than through the command queue.
 #[test]
 fn only_an_expression_command_is_remembered_and_the_record_outlives_the_model() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_and_clock(
         true,
@@ -791,6 +839,12 @@ fn only_an_expression_command_is_remembered_and_the_record_outlives_the_model() 
 /// it the one the user chose.
 #[test]
 fn an_automatic_expression_is_never_remembered() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_and_clock(
         true,
@@ -853,6 +907,12 @@ fn an_automatic_expression_is_never_remembered() {
 /// that has to be provably unchanged rather than assumed.
 #[test]
 fn a_repeated_expression_is_applied_again_while_the_toggle_is_off() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_and_clock(
         true,
@@ -915,6 +975,12 @@ fn a_repeated_expression_is_applied_again_while_the_toggle_is_off() {
 /// "next trigger clears the model" rule.
 #[test]
 fn a_repeated_expression_turns_itself_off_while_the_toggle_is_on() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_and_clock(
         true,
@@ -1045,6 +1111,12 @@ fn a_repeated_expression_turns_itself_off_while_the_toggle_is_on() {
 /// still governs what a repeat does.
 #[test]
 fn the_toggle_does_not_reach_the_automatic_expression_picker() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_and_clock(
         true,
@@ -1111,6 +1183,12 @@ fn the_toggle_does_not_reach_the_automatic_expression_picker() {
 /// would immediately switch itself off again.
 #[test]
 fn a_restored_expression_is_never_read_as_a_repeat() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_and_clock(
         true,
@@ -1175,6 +1253,12 @@ fn a_restored_expression_is_never_read_as_a_repeat() {
 
 #[test]
 fn overlapping_motions_keep_independent_identity_priority_audio_and_fades() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (_catalog, model) = preset_model_with_motion_fade_out(1.0);
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_audio_and_clock(

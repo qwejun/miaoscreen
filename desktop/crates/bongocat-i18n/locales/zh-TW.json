@@ -331,7 +331,8 @@
       "dock_icon_update_failed": "無法更新 Dock 圖示。",
       "window_hide_failed": "無法隱藏設定視窗",
       "window_layout_save_failed": "無法儲存視窗版面配置",
-      "application_shutdown_failed": "喵屏未能完全關閉"
+      "application_shutdown_failed": "喵屏未能完全關閉",
+      "device_background_invalid": "這張圖片打不開"
     }
   },
   "settings": {
@@ -505,6 +506,12 @@
       "preview": {
         "title": "預覽",
         "waiting": "等待面板回傳畫面…"
+      },
+      "background": {
+        "label": "背景圖",
+        "choose": "選擇圖片…",
+        "clear": "清除",
+        "none": "未設定"
       }
     },
     "models": {

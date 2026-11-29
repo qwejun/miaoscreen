@@ -4,6 +4,12 @@ use super::*;
 
 #[test]
 fn frame_evaluation_order_is_motion_expression_input_effects_then_core_update() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (bootstrap, _consumer) = RuntimeRenderer::channel();
     let mut renderer = RuntimeRenderer::start(bootstrap);
     let token = renderer
@@ -102,6 +108,12 @@ fn frame_evaluation_order_is_motion_expression_input_effects_then_core_update() 
 
 #[test]
 fn latest_expression_stays_full_weight_after_clock_rollback() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (bootstrap, _consumer) = RuntimeRenderer::channel();
     let mut renderer = RuntimeRenderer::start(bootstrap);
     let token = renderer

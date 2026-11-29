@@ -75,6 +75,15 @@ pub struct Application {
     /// it serves is bound, which happens after this struct exists.
     audio_sink: Arc<ProductAudioSink>,
     render_consumer: Option<RenderConsumer>,
+    /// Whether this application renders at all.
+    ///
+    /// Kept apart from `render_consumer` because that field is a one-shot
+    /// handoff: the overlay takes the consumer during startup and never gives it
+    /// back, so afterwards the `Option` says "none" for the rest of the run.
+    /// Reading it as "there is no overlay" made every later model switch fail
+    /// with `render_consumer_unavailable` - the cat could be selected once, at
+    /// startup, and never again.
+    rendering_enabled: bool,
     application_log: ApplicationLogHandle,
     core_log_diagnostics: Option<Arc<dyn Fn() -> CoreLogDiagnostics + Send + Sync>>,
     update_diagnostics: Option<Arc<dyn Fn() -> UpdateDiagnostics + Send + Sync>>,

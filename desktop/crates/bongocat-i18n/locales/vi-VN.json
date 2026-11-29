@@ -331,7 +331,8 @@
       "dock_icon_update_failed": "Không thể cập nhật biểu tượng Dock.",
       "window_hide_failed": "Không thể ẩn cửa sổ cài đặt",
       "window_layout_save_failed": "Không thể lưu bố cục cửa sổ",
-      "application_shutdown_failed": "MiaoScreen không thể đóng hoàn toàn"
+      "application_shutdown_failed": "MiaoScreen không thể đóng hoàn toàn",
+      "device_background_invalid": "Không mở được ảnh này"
     }
   },
   "settings": {
@@ -505,6 +506,12 @@
       "preview": {
         "title": "Xem trước",
         "waiting": "Đang chờ màn hình…"
+      },
+      "background": {
+        "label": "Ảnh nền",
+        "choose": "Chọn ảnh…",
+        "clear": "Xóa",
+        "none": "Chưa đặt"
       }
     },
     "models": {

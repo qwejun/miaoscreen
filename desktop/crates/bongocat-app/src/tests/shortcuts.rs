@@ -9,6 +9,12 @@ use super::*;
 /// same commit that selects the model.
 #[test]
 fn activating_a_model_fills_in_the_legacy_default_behavior_shortcuts() {
+    // This test drives a real model package through the runtime, and a build
+    // without the Cubism Core cannot load one. That is a fact about the build,
+    // not a regression: the run reports it once, in the build warning.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+        return;
+    }
     let base = tempdir().expect("temp directory");
     let layout = StorageLayout::under(base.path(), BUILD_ENVIRONMENT);
     let mut application = Application::start_with_layout_internal(

@@ -362,6 +362,12 @@ fn model_settings_command_is_revisioned_and_published() {
 
 #[test]
 fn random_behavior_setting_starts_a_model_behavior_after_one_interval() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_and_clock(true, 8, clock.clone());
     let client = owner.client();
@@ -411,6 +417,12 @@ fn random_behavior_setting_starts_a_model_behavior_after_one_interval() {
 
 #[test]
 fn random_behavior_does_not_replace_a_live_normal_product_motion() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let clock = Arc::new(ManualClock::default());
     let (owner, consumer) = RuntimeOwner::start_with_rendering_and_clock(true, 8, clock.clone());
     let client = owner.client();

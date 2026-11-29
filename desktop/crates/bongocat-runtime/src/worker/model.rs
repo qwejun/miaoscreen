@@ -128,8 +128,34 @@ pub(crate) fn process_model_commit_feedback(
         return;
     };
     let Some(pending) = pending_model.as_mut() else {
-        if renderer.take_model_commit_feedback().is_some() {
-            renderer.record_stale_model_commit_feedback();
+        // A procedural model has no `PendingModelActivation`: there is no
+        // package to hand over and no motion audio to prepare, so its commit
+        // arrives with nothing to pair it with. The renderer still needs the
+        // acknowledgement, because that is what says the palette texture reached
+        // the GPU.
+        let Some(feedback) = renderer.take_model_commit_feedback() else {
+            return;
+        };
+        match feedback.outcome {
+            ModelCommitOutcome::Prepared => {
+                if !renderer.commit_procedural(feedback.token) {
+                    renderer.record_stale_model_commit_feedback();
+                }
+            }
+            ModelCommitOutcome::Rejected(_) => {
+                if renderer.reject_procedural(feedback.token) {
+                    publish(snapshot, |current| {
+                        current.state = RuntimeState::Ready;
+                        current.last_command_failure = Some(RuntimeCommandFailure {
+                            sequence: feedback.token.command_sequence,
+                            code: RuntimeRenderErrorCode::GpuPreparationFailed,
+                        });
+                        current.last_command_sequence = Some(feedback.token.command_sequence);
+                    });
+                } else {
+                    renderer.record_stale_model_commit_feedback();
+                }
+            }
         }
         return;
     };

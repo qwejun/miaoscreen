@@ -346,6 +346,7 @@ impl Application {
             motion_audio,
             audio_sink,
             render_consumer,
+            rendering_enabled: enable_rendering,
             application_log,
             core_log_diagnostics: None,
             plugin_client: None,

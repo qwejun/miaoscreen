@@ -99,6 +99,9 @@ pub(super) fn settings_error(language: SettingsLanguage, error: SettingsError) -
         }
         SettingsErrorCode::ModelTitleInvalid => "errors.settings.model_name_invalid",
         SettingsErrorCode::ModelCoverInvalid => "errors.settings.model_cover_invalid",
+        SettingsErrorCode::DeviceBackgroundInvalid => {
+            "errors.settings.device_background_invalid"
+        }
         SettingsErrorCode::ModelCoverUpdateFailed => "errors.settings.model_cover_update_failed",
         SettingsErrorCode::ModelSourcePickerUnavailable => {
             "errors.settings.model_file_picker_unavailable"

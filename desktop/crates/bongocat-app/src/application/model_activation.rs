@@ -6,7 +6,8 @@ use crate::app_log::{ApplicationLogCode, ApplicationLogContext, ApplicationLogEv
 use crate::model_identity::{
     config_identity_from_settings, config_source_from_model, model_origin_from_config,
 };
-use crate::model_input::input_bindings_for_committed_model;
+use crate::model_input::{input_bindings_for_committed_model, input_bindings_for_procedural_model};
+use crate::model_listing::procedural_appearance;
 use crate::shortcut_config::assign_default_behavior_shortcuts;
 use crate::{ApplicationError, RUNTIME_TIMEOUT};
 use bongocat_config::{GamepadAutoSwitchConfig, ModelIdentity};
@@ -56,12 +57,28 @@ impl Application {
         origin: ModelOrigin,
         id: impl Into<String>,
     ) -> Result<ModelCommitToken, ApplicationError> {
+        let id = id.into();
+        // The procedural cat is not a package: there is nothing in the catalog
+        // to load and no commit token to wait for. Selecting it here keeps the
+        // startup restore path working, because that path is the same call.
+        if let Some(appearance) = procedural_appearance(&id) {
+            let token = self.activate_procedural(appearance)?;
+            // The origin travels with the choice rather than being assumed: the
+            // page reaches this through a built-in card, but the startup restore
+            // reaches it with whatever the configuration recorded, and a model
+            // that came back under the wrong origin is a card that no longer
+            // reads as active.
+            self.active_model_origin = Some(origin);
+            self.active_model_id = Some(ModelId::parse(id)?);
+            self.remember_live_model();
+            return Ok(token);
+        }
         self.application_log.record(
             ApplicationLogEvent::new(ApplicationLogCode::ModelPrepareStarted)
                 .with_context(ApplicationLogContext::Operation("model_activation")),
         );
         let result = (|| {
-            if self.render_consumer.is_none() {
+            if !self.rendering_enabled {
                 return Err(ApplicationError::RenderConsumerUnavailable);
             }
             let id = ModelId::parse(id)?;
@@ -120,6 +137,9 @@ impl Application {
         );
         let result = (|| {
             let id = ModelId::parse(id)?;
+            if let Some(appearance) = procedural_appearance(id.as_str()) {
+                return self.select_procedural(origin, &id, appearance);
+            }
             let committed = self.load_model(origin, &id)?;
             let mut next_config = self.config.clone();
             next_config.model.selected_model = Some(ModelIdentity {
@@ -278,6 +298,94 @@ impl Application {
                 .map(CommittedModel::from)
                 .map_err(ApplicationError::ModelStore),
         }
+    }
+
+    /// Puts the procedural cat on screen and records it as the selection.
+    ///
+    /// The springs and the palette live in the runtime, so the only thing this
+    /// side has to do is name the appearance and remember the choice.
+    fn select_procedural(
+        &mut self,
+        origin: ModelOrigin,
+        id: &ModelId,
+        appearance: bongocat_kurocat::Appearance,
+    ) -> Result<RuntimeSnapshot, ApplicationError> {
+        let mut next_config = self.config.clone();
+        next_config.model.selected_model = Some(ModelIdentity {
+            id: id.as_str().to_owned(),
+            source: config_source_from_model(origin),
+        });
+        let next_revision = self
+            .config_store
+            .commit_if_revision(&next_config, self.ready_config_revision()?)?;
+        match self.activate_procedural(appearance) {
+            Ok(_) => {
+                self.config = next_config;
+                self.config_revision = Some(next_revision);
+                self.active_model_origin = Some(origin);
+                self.active_model_id = Some(id.clone());
+                self.remember_live_model();
+                // The cat has no motions or expressions, so the table has to be
+                // rebuilt against it rather than left pointing at the motions of
+                // the model it replaced — a chord that plays a motion of a model
+                // that is no longer loaded fails every time it is pressed.
+                self.refresh_shortcut_table();
+                // No `restore_remembered_expression` for the same reason: the
+                // remembered expression belongs to a package, and the cat has no
+                // expression stack to restore into.
+                Ok(self.runtime.client().snapshot())
+            }
+            Err(error) => {
+                self.config_revision = Some(
+                    self.config_store
+                        .commit_if_revision(&self.config, next_revision)
+                        .map_err(ApplicationError::ConfigRollback)?,
+                );
+                Err(error)
+            }
+        }
+    }
+
+    /// Stages the procedural cat in the runtime and waits for the command to be
+    /// answered.
+    ///
+    /// The token returned is the runtime's own command sequence rather than a
+    /// real commit token: there is no package whose commit could be
+    /// acknowledged here, and the overlay takes the one the first frame carries.
+    fn activate_procedural(
+        &mut self,
+        appearance: bongocat_kurocat::Appearance,
+    ) -> Result<ModelCommitToken, ApplicationError> {
+        if !self.rendering_enabled {
+            return Err(ApplicationError::RenderConsumerUnavailable);
+        }
+        let client = self.runtime.client();
+        // The hand table goes first, because the input state drops a press whose
+        // control has no hand and the cat has to be bound before the first key
+        // it is asked to draw. A package model carries its own bindings in its
+        // activation command; the cat has no package to carry them, so they are
+        // sent as the ordinary command that already exists for this.
+        client
+            .send(RuntimeCommand::SetInputBindings(Arc::new(
+                input_bindings_for_procedural_model(),
+            )))
+            .map_err(ApplicationError::RuntimeCommand)?;
+        let sequence = client
+            .send(RuntimeCommand::ActivateProceduralModel(appearance))
+            .map_err(ApplicationError::RuntimeCommand)?;
+        let snapshot = client
+            .wait_for_model_preparation(sequence, RUNTIME_TIMEOUT)
+            .ok_or(ApplicationError::RuntimeDidNotPrepareModel)?;
+        if let Some(failure) = snapshot
+            .last_command_failure
+            .filter(|failure| failure.sequence == sequence)
+        {
+            return Err(ApplicationError::RuntimeCommandFailed(failure));
+        }
+        Ok(ModelCommitToken {
+            command_sequence: sequence,
+            model_generation: 0,
+        })
     }
 
     fn wait_for_model_command(

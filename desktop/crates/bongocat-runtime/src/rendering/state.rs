@@ -23,6 +23,14 @@ pub(crate) struct RuntimeRenderer {
     pub(crate) next_transport_sequence: u64,
     pub(crate) active: Option<ActiveRenderModel>,
     pub(crate) pending: Option<ActiveRenderModel>,
+    /// The procedural cat on screen, when the running model is not a package.
+    ///
+    /// Kept apart from `active` rather than folded into it: an
+    /// [`ActiveRenderModel`] is a loaded Live2D document with motion layers
+    /// attached, and the procedural cat has neither. One of the two is `Some` at
+    /// any moment, never both - both would publish every tick.
+    pub(crate) procedural: Option<ProceduralModel>,
+    pub(crate) procedural_pending: Option<PendingProcedural>,
 }
 
 pub(crate) struct RuntimeRenderBootstrap {

@@ -242,6 +242,30 @@ impl Application {
         cover.is_file().then_some(cover)
     }
 
+    /// The card picture for one look of the procedural cat.
+    ///
+    /// It lives beside the model root rather than inside it: the root is scanned
+    /// package by package, and a directory there holding no package is a broken
+    /// model the catalog would have to report. `resources/kurocat` holds pictures
+    /// and nothing else, so no scan can mistake it for a model.
+    ///
+    /// A missing picture is `None`, which the page already draws as its
+    /// placeholder: the picture is how the card is recognised, not the feature.
+    pub fn kurocat_cover_path(&self, id: &str, coat: bongocat_kurocat::CoatTheme) -> Option<PathBuf> {
+        // A replacement wins over the picture the build ships, for the same
+        // reason it wins over a preset's own cover: the bundle is read-only, so a
+        // replacement is the only picture that can reflect what the user chose.
+        if let Ok(id) = ModelId::parse(id) {
+            let replacement = self.preset_covers.cover_path(&id);
+            if preset_cover_exists(&replacement) {
+                return Some(replacement);
+            }
+        }
+        let root = self.preset_models.root().parent()?.join("kurocat");
+        let cover = root.join(format!("cover-{}.png", coat.index()));
+        cover.is_file().then_some(cover)
+    }
+
     /// Write one model's display name into the list that owns its lifecycle.
     fn record_model_title(
         &mut self,

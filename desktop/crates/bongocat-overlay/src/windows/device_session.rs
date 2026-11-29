@@ -142,17 +142,32 @@ impl DeviceOverlaySession {
             self.hide();
             return Ok(OverlayTickOutcome::Hidden);
         }
-        let Some(frame) = self.render_consumer.take_latest() else {
+        // A commit token lives in a slot of its own, so it is answered here
+        // rather than waited for inside a data frame: the runtime publishes the
+        // rest pose right after the token, and that frame takes the latest slot,
+        // so a session that only looked for a token in the frame it consumed
+        // stranded the handshake. The model then stayed uncommitted and the
+        // panel kept drawing the old scene - a background with no cat on it.
+        let commit = self.render_consumer.take_model_commit();
+        if let Some(frame) = commit.as_ref() {
+            self.accept_commit(frame);
+        }
+        // A commit frame carries the new model's resources and its rest pose, so
+        // it is a picture as well as a handshake: with no newer data frame
+        // behind it, delivering it is what actually puts the cat on the panel.
+        let frame = self.render_consumer.take_latest().or(commit);
+        let Some(frame) = frame else {
             return Ok(if self.shown {
                 OverlayTickOutcome::Presented
             } else {
                 OverlayTickOutcome::Hidden
             });
         };
+        // Only the commit slot carries a token (a publishing frame with one is
+        // routed there, never into the latest slot), so the token above is the
+        // only one this frame can hold, and answering it twice would be read as
+        // a rejection.
         self.deliver(&frame);
-        if frame.model_commit.is_some() {
-            self.accept_commit(&frame);
-        }
         if frame.snapshot.as_ref() != self.previous_snapshot.as_ref() {
             self.dynamic_snapshots = self.dynamic_snapshots.saturating_add(1);
         }

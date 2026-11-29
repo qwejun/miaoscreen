@@ -48,6 +48,14 @@ pub use error::{Live2dError, Live2dErrorCode};
 pub use parameter::{ParameterRange, ParameterUpdate, ProductParameter};
 pub use status::{ExpressionApplyStatus, MotionApplyStatus};
 
+/// Whether this build linked the Core itself, or a stand-in answered in its place.
+///
+/// A build without the SDK still compiles and still runs the procedural model;
+/// what it cannot do is load a model package. The tests that load one ask this
+/// before they start, because a missing SDK is a fact about the build rather than
+/// a defect reported once per test.
+pub const CUBISM_CORE_LINKED: bool = cfg!(cubism_core_present);
+
 pub const CUBISM_SDK_RELEASE: &str = "5-r.5";
 
 pub const CUBISM_CORE_VERSION: u32 = 0x0600_0001;

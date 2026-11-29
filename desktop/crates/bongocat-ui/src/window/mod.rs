@@ -355,6 +355,9 @@ pub struct SettingsView {
     /// Set when something changed while a request was already in flight, so the
     /// newest state is fetched once that one lands instead of being dropped.
     pub(crate) device_preview_pending: bool,
+    /// True while the picture dialog is open, so a second click on the row does
+    /// not open a second dialog.
+    pub(crate) device_background_picking: bool,
     /// Whether the round panel page was the visible one on the last frame.
     pub(crate) device_preview_page: bool,
     /// Whether a panel is connected, as of the last look at the link.

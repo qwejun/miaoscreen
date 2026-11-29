@@ -331,7 +331,8 @@
       "dock_icon_update_failed": "无法更新程序坞图标。",
       "window_hide_failed": "无法隐藏设置窗口",
       "window_layout_save_failed": "无法保存窗口布局",
-      "application_shutdown_failed": "喵屏未能完全关闭"
+      "application_shutdown_failed": "喵屏未能完全关闭",
+      "device_background_invalid": "这张图片打不开"
     }
   },
   "settings": {
@@ -505,6 +506,12 @@
       "preview": {
         "title": "预览",
         "waiting": "等待面板回传画面…"
+      },
+      "background": {
+        "label": "背景图",
+        "choose": "选择图片…",
+        "clear": "清除",
+        "none": "未设置"
       }
     },
     "models": {

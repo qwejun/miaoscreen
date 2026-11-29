@@ -10,9 +10,12 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use bongocat_platform::{ModelSourcePickerError, ModelSourcePickerOutcome, pick_picture};
+use bongocat_ui_protocol::{SettingsError, SettingsErrorCode};
 use gpui_kit::{App, Context, Global};
 
 use super::SettingsView;
+use super::model_actions::model_source_picker_error;
 
 /// The sidebar entry a device run opens on.
 ///
@@ -335,8 +338,18 @@ impl BannerHot {
 }
 
 /// The strip settings the page edits.
+///
+/// The panel's own picture is behind the cat rather than part of the strip: the
+/// background travels with the model's resources, so what the page owns about
+/// it is the file the person chose and nothing else.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DeviceOverlayConfig {
+    /// The picture behind the cat, or `None` for the plain panel.
+    ///
+    /// A path to the file the person picked, kept as they picked it: fitting it
+    /// to the canvas is the model's job, because the canvas belongs to the
+    /// model.
+    pub background: Option<std::path::PathBuf>,
     pub enabled: bool,
     pub band_px: u32,
     pub clock: String,
@@ -377,6 +390,7 @@ pub struct DeviceOverlayConfig {
 impl Default for DeviceOverlayConfig {
     fn default() -> Self {
         Self {
+            background: None,
             enabled: true,
             // Matches `Overlay::default_strip`: a full-surface layer, so the
             // clock and date sit on a card in the upper-left corner where the
@@ -517,6 +531,13 @@ pub trait DeviceLink: Send + Sync + 'static {
     fn retry(&self);
     /// Whether a panel is connected, and why not when the path itself is broken.
     fn state(&self) -> DeviceLinkState;
+    /// Whether this file can be used as the panel's background.
+    ///
+    /// The dialog only promises that the person picked a file. Whether it is a
+    /// picture is decided where the bytes are read, which is the product's side
+    /// of this trait - the page has no decoder and should not grow one.
+    fn accepts_background(&self, path: &std::path::Path) -> bool;
+
     /// The strip settings the link is holding right now.
     ///
     /// The link reads them from disk before the settings window exists, so this
@@ -728,6 +749,73 @@ impl SettingsView {
         // keeping a verdict that may already be stale.
         self.device_link_state = DeviceLinkState::Waiting;
         cx.notify();
+    }
+
+    /// Opens the picture dialog and puts what it returns behind the cat.
+    ///
+    /// Cancelling, and a dialog that cannot open, both leave the picture that is
+    /// already there - the same reasoning as the model cover: the dialog is also
+    /// how a person changes their mind.
+    pub(crate) fn choose_device_background(&mut self, cx: &mut Context<Self>) {
+        if self.device_background_picking {
+            return;
+        }
+        self.device_background_picking = true;
+        cx.notify();
+
+        let (sender, receiver) = async_channel::bounded(1);
+        let picking = move |result| {
+            let _ = sender.try_send(result);
+        };
+        if let Err(error) = pick_picture(picking) {
+            self.apply_device_background(Err(error), cx);
+            cx.notify();
+            return;
+        }
+        cx.spawn(async move |this, cx| {
+            let result = receiver
+                .recv()
+                .await
+                .unwrap_or(Err(ModelSourcePickerError::BackendUnavailable));
+            let _ = this.update(cx, |view, cx| {
+                view.apply_device_background(result, cx);
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Applies the dialog's answer.
+    pub(crate) fn apply_device_background(
+        &mut self,
+        result: Result<ModelSourcePickerOutcome, ModelSourcePickerError>,
+        cx: &mut Context<Self>,
+    ) {
+        self.device_background_picking = false;
+        match result {
+            Ok(ModelSourcePickerOutcome::Selected(picture)) => {
+                // The link is the only thing that can read the file, so it is
+                // asked before the choice is stored: a picture that cannot be
+                // opened would otherwise be remembered and never appear.
+                let accepted = device_link(cx)
+                    .is_some_and(|link| link.accepts_background(&picture));
+                if !accepted {
+                    self.pending_notification =
+                        Some(SettingsError::new(SettingsErrorCode::DeviceBackgroundInvalid));
+                    return;
+                }
+                self.update_device_config(|config| config.background = Some(picture), cx);
+            }
+            Ok(ModelSourcePickerOutcome::Cancelled) => {}
+            Err(error) => {
+                self.pending_notification = Some(model_source_picker_error(error));
+            }
+        }
+    }
+
+    /// Takes the picture away, leaving the panel with its own background.
+    pub(crate) fn clear_device_background(&mut self, cx: &mut Context<Self>) {
+        self.update_device_config(|config| config.background = None, cx);
     }
 
     /// Fetches the newest snapshot, if it is newer than the one on screen.

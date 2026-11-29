@@ -476,6 +476,18 @@ pub enum RuntimeCommand {
     ResetInput(InputResetReason),
     ApplyInput(Arc<SequencedInputEvent>),
     ActivateModel(Arc<CommittedModel>),
+    /// Shows the procedural cat instead of a model package.
+    ///
+    /// The appearance is the whole of what this model is configured by: there is
+    /// no package to load, no motions to bind and no parameters to drive, so the
+    /// command carries the coat and nothing else.
+    ActivateProceduralModel(bongocat_kurocat::Appearance),
+    /// Puts a picture behind the cat, or takes it away with `None`.
+    ///
+    /// The picture is part of the model's resources rather than of a frame, so
+    /// the panel only loads it when the model is staged - which is why a change
+    /// here re-stages the cat instead of touching the next snapshot.
+    SetModelBackground(Option<std::path::PathBuf>),
     ActivateModelWithBindings {
         model: Arc<CommittedModel>,
         input_bindings: Arc<InputBindings>,

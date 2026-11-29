@@ -176,6 +176,23 @@ Issue #47 的“按下后无释放”必须从架构处理，不能只增加动�
 
 ## 9. 测试、构建与文档
 
+### 9.0 日常编译（本地迭代）
+
+日常改代码只用 `D:\catscreen\build.cmd`，它是唯一入口。不要自己拼 `cargo build`，也不要改脚本里的参数。
+
+```text
+D:\catscreen\build.cmd                      # 构建 app（默认）
+D:\catscreen\build.cmd --timings            # 额外生成 target/cargo-timings 报告
+D:\catscreen\build.cmd -p bongocat-kurocat  # 只编某个 crate
+```
+
+- **不要设置** `RUSTFLAGS`、`CARGO_INCREMENTAL`、`CARGO_TARGET_DIR`、`CC`。它们都属于 cargo 的配置指纹，改任何一个就等于 991 个依赖全部重编。也**不要加 `-j 1`**，脚本已经固定 `-j 6`。
+- **不要执行**：`cargo clean` 或删除 `desktop\target`（缓存重建要 3 分钟，且会连带影响）；`cargo build --release`（fat LTO + 单 codegen unit，几分钟起步，需要优化构建用 `--profile fast`）；`just check`（那是提交前门禁，跑 3 组 clippy + release check，不要当日常编译）；不要从 `D:\catscreen` 根目录跑 cargo（那是 publisher 的另一个 workspace）。
+- **超时这样设**：首次/全量构建约 3 分钟 → 给 15 分钟；增量构建 < 10 秒 → 给 2 分钟。**不要因为一两分钟没输出就 kill 掉重跑**，重跑比等更慢。脚本结束会打印 `EXIT=0 elapsed=…s`，以它为准。
+- **怎么判断它在正常编译**：正常增量只编改动 crate 及上层，几秒到十几秒；如果输出从 `Compiling proc-macro2` 开始，说明配置被改了、正在全量重编，停下来检查环境变量，不要傻等。
+- **遇到 `failed to remove …rcgu.o: 拒绝访问 (os error 5)`**：不要关增量、不要 `-j 1`、不要 `-Csave-temps`。`D:\catscreen`、`.cargo`、`.rustup` 已经加了 Defender 排除。先重跑一次；仍失败再报告，不要自己发明 workaround。
+- **改完代码的验证顺序**：`cargo check -p <改动的 crate>` → `D:\catscreen\build.cmd` → 需要上机时才跑 exe。不要每改一行就全量 build。
+
 ### 9.1 默认验证
 
 ```text

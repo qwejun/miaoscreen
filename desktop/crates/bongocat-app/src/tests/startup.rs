@@ -126,6 +126,12 @@ fn application_loads_config_updates_runtime_and_stops() {
 /// the application.
 #[test]
 fn a_runtime_motion_audio_opt_in_prepares_the_active_model_without_restarting() {
+    // This test drives a real model package through the runtime, and a build
+    // without the Cubism Core cannot load one. That is a fact about the build,
+    // not a regression: the run reports it once, in the build warning.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+        return;
+    }
     let base = tempdir().expect("temp directory");
     let layout = StorageLayout::under(base.path(), BUILD_ENVIRONMENT);
     let mut application = Application::start_with_layout_internal(

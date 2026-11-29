@@ -13,6 +13,11 @@ impl RuntimeRenderer {
         input: ModelInputSnapshot,
         now: Duration,
     ) -> Result<RenderEvaluation, RuntimeRenderErrorCode> {
+        // A procedural model has no parameters to restore, no motion layers to
+        // apply and no physics file to run, so it does not take this path at all.
+        if self.procedural.is_some() {
+            return self.evaluate_procedural(input, now);
+        }
         let Some(active) = &mut self.active else {
             return Ok(RenderEvaluation::default());
         };

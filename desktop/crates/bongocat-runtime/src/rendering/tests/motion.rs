@@ -4,6 +4,12 @@ use super::*;
 
 #[test]
 fn completed_motion_holds_the_post_natural_fade_terminal_evaluation() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (bootstrap, _consumer) = RuntimeRenderer::channel();
     let mut renderer = RuntimeRenderer::start(bootstrap);
     let token = renderer
@@ -78,6 +84,12 @@ fn completed_motion_holds_the_post_natural_fade_terminal_evaluation() {
 
 #[test]
 fn completed_motion_holds_its_terminal_parameters_until_stopped() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (bootstrap, _consumer) = RuntimeRenderer::channel();
     let mut renderer = RuntimeRenderer::start(bootstrap);
     let token = renderer
@@ -197,6 +209,12 @@ fn completed_motion_holds_its_terminal_parameters_until_stopped() {
 
 #[test]
 fn hidden_motion_fade_becomes_settled_without_frame_evaluation() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (bootstrap, _consumer) = RuntimeRenderer::channel();
     let mut renderer = RuntimeRenderer::start(bootstrap);
     let token = renderer
@@ -283,6 +301,12 @@ fn overlap_test_layer(
 
 #[test]
 fn overlap_evaluates_independent_clocks_and_removes_only_the_faded_layer() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (bootstrap, _consumer) = RuntimeRenderer::channel();
     let mut renderer = RuntimeRenderer::start(bootstrap);
     let token = renderer
@@ -369,6 +393,12 @@ fn overlap_evaluates_independent_clocks_and_removes_only_the_faded_layer() {
 
 #[test]
 fn overlapping_parameter_precedence_uses_start_order() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (bootstrap, _consumer) = RuntimeRenderer::channel();
     let mut renderer = RuntimeRenderer::start(bootstrap);
     let token = renderer
@@ -406,6 +436,12 @@ fn overlapping_parameter_precedence_uses_start_order() {
 
 #[test]
 fn overlapping_standard_model_groups_can_replay_after_terminal_poses_are_held() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (bootstrap, _consumer) = RuntimeRenderer::channel();
     let mut renderer = RuntimeRenderer::start(bootstrap);
     renderer.set_model_settings(ModelSettings {

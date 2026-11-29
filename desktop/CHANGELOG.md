@@ -6,6 +6,9 @@
 
 - Added "Settings → Plugin Center" to manage and use plugins.
 - Added three plugins: Pomodoro Timer, Key Sounds, and Input Method Status.
+- Added the KuroCat procedural model: a cat that sits at a full 63-key board, reaches for the key you press, and comes in four coats.
+- The model library now lists it as a built-in card with a row of coats, so switching a look is the same action as switching a model.
+- Added a background picture for the round panel: pick any PNG or JPEG on the device page and it is fitted behind the cat, filling the whole circle.
 
 ### 🐛 Bug Fixes
 

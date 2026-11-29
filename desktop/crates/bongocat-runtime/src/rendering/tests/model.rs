@@ -4,6 +4,12 @@ use super::*;
 
 #[test]
 fn model_settings_control_pointer_tracking_and_render_mirroring() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (bootstrap, consumer) = RuntimeRenderer::channel();
     let mut renderer = RuntimeRenderer::start(bootstrap);
     renderer.set_model_settings(ModelSettings {
@@ -88,6 +94,12 @@ fn model_settings_control_pointer_tracking_and_render_mirroring() {
 /// instant, so only the setting under test can move a parameter.
 #[test]
 fn pointer_tracking_flips_each_axis_on_its_own() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     /// The same non-zero pointer on all three axes, so a setting that reaches
     /// the wrong one is visible instead of being multiplied by zero.
     fn tracked() -> ModelInputSnapshot {
@@ -189,6 +201,12 @@ fn pointer_tracking_flips_each_axis_on_its_own() {
 /// appear is the invisible-feedback rule of ADR-0042 applied to the stick.
 #[test]
 fn a_displaced_stick_shows_and_presses_its_paw_only_where_the_model_has_a_stick() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     fn read(renderer: &RuntimeRenderer, id: &str) -> Option<f32> {
         renderer
             .active
@@ -318,6 +336,12 @@ fn a_displaced_stick_shows_and_presses_its_paw_only_where_the_model_has_a_stick(
 /// being something a user notices.
 #[test]
 fn every_stick_control_reaches_its_own_parameter_and_nothing_else() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     /// The ten parameters a stick can move, in the order they are checked.
     const STICK_PARAMETERS: [&str; 10] = [
         "CatParamStickLX",
@@ -514,6 +538,12 @@ fn every_stick_control_reaches_its_own_parameter_and_nothing_else() {
 /// had one control where it has three.
 #[test]
 fn the_stick_axes_and_the_stick_button_are_projected_independently() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     let (bootstrap, _consumer) = RuntimeRenderer::channel();
     let mut renderer = RuntimeRenderer::start(bootstrap);
     let token = renderer

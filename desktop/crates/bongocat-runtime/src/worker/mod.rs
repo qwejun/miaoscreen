@@ -71,6 +71,11 @@ pub(crate) fn run_worker(receiver: Receiver<CommandEnvelope>, bootstrap: Runtime
     let mut overlay_visible = initial_overlay_visible;
     let mut maximum_fps = DEFAULT_MAXIMUM_FPS;
     let mut model_settings = ModelSettings::default();
+    // The picture behind the cat, and the look it was last staged with: the
+    // background travels inside the model's resources, so changing it re-stages
+    // the same cat rather than waiting for the next activation.
+    let mut model_background: Option<std::path::PathBuf> = None;
+    let mut procedural_appearance: Option<bongocat_kurocat::Appearance> = None;
     let mut random_behavior_scheduler = RandomBehaviorScheduler::new(system_seed());
     let mut next_automatic_event_sequence = AUTOMATIC_SEQUENCE_START;
     let mut motion_audio_enabled = initial_motion_audio_enabled;
@@ -442,8 +447,106 @@ pub(crate) fn run_worker(receiver: Receiver<CommandEnvelope>, bootstrap: Runtime
                         });
                         evaluate_after_command = !activation_pending;
                     }
+                    WorkerCommand::Product(RuntimeCommand::ActivateProceduralModel(appearance)) => {
+                        // Nothing to load and nothing to acknowledge before the
+                        // product can call this model active: the staging and the
+                        // commit handshake happen inside the renderer, because
+                        // only the overlay knows when the palette texture is on
+                        // the GPU.
+                        evaluate_after_command = false;
+                        active_model = None;
+                        pending_model = None;
+                        active_motions.clear();
+                        active_expression = None;
+                        stop_motion_audio(&motion_audio, MotionAudioStopReason::ModelSwitched);
+                        procedural_appearance = Some(appearance);
+                        let prepared = renderer
+                            .as_mut()
+                            .map(|renderer| {
+                                renderer.prepare_procedural(
+                                    sequence,
+                                    appearance,
+                                    model_background.as_deref(),
+                                )
+                            })
+                            .transpose();
+                        publish(&snapshot, |current| {
+                            current.active_model = None;
+                            current.active_model_origin = None;
+                            current.active_motions.clear();
+                            current.active_expression = None;
+                            current.motion_events.last_event = None;
+                            current.pending_model = None;
+                            current.render_error = None;
+                            current.last_command_failure = None;
+                            match &prepared {
+                                Ok(_) => current.last_command_sequence = Some(sequence),
+                                Err(code) => {
+                                    current.last_command_failure = Some(RuntimeCommandFailure {
+                                        sequence,
+                                        code: *code,
+                                    });
+                                    current.last_command_sequence = Some(sequence);
+                                }
+                            }
+                        });
+                    }
+                    WorkerCommand::Product(RuntimeCommand::SetModelBackground(background)) => {
+                        let changed = model_background != background;
+                        model_background = background;
+                        // Nothing to do while no cat is staged: the next
+                        // activation reads the same field.
+                        if !changed {
+                            evaluate_after_command = true;
+                        } else if let (Some(renderer), Some(appearance)) =
+                            (renderer.as_mut(), procedural_appearance)
+                        {
+                            // A new picture is a new set of model resources, so
+                            // this goes through the same staging as a first
+                            // activation - including the published resets. The
+                            // overlay only rebuilds its textures when a commit
+                            // arrives, and a frame that still named the old
+                            // generation would keep drawing the old picture.
+                            evaluate_after_command = false;
+                            active_model = None;
+                            pending_model = None;
+                            active_motions.clear();
+                            active_expression = None;
+                            let prepared = renderer.prepare_procedural(
+                                sequence,
+                                appearance,
+                                model_background.as_deref(),
+                            );
+                            publish(&snapshot, |current| {
+                                current.active_model = None;
+                                current.active_model_origin = None;
+                                current.active_motions.clear();
+                                current.active_expression = None;
+                                current.motion_events.last_event = None;
+                                current.pending_model = None;
+                                current.render_error = None;
+                                current.last_command_failure = None;
+                                match prepared {
+                                    Ok(_) => current.last_command_sequence = Some(sequence),
+                                    Err(code) => {
+                                        current.last_command_failure =
+                                            Some(RuntimeCommandFailure {
+                                                sequence,
+                                                code,
+                                            });
+                                        current.last_command_sequence = Some(sequence);
+                                    }
+                                }
+                            });
+                        } else {
+                            evaluate_after_command = true;
+                        }
+                    }
                     WorkerCommand::Product(RuntimeCommand::ActivateModel(committed)) => {
                         evaluate_after_command = false;
+                        // A package model is on screen now, so a background change
+                        // must not re-stage the cat behind its back.
+                        procedural_appearance = None;
                         begin_model_activation(
                             sequence,
                             committed,
@@ -469,6 +572,7 @@ pub(crate) fn run_worker(receiver: Receiver<CommandEnvelope>, bootstrap: Runtime
                         input_bindings: proposed_bindings,
                     }) => {
                         evaluate_after_command = false;
+                        procedural_appearance = None;
                         begin_model_activation(
                             sequence,
                             model,

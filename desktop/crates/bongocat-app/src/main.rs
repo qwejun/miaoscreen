@@ -580,6 +580,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             cx,
                             address,
                             handle.clone(),
+                            runtime_client.clone(),
                             plugin_overlay_handles
                                 .as_ref()
                                 .map(|handles| handles.status_text.clone()),

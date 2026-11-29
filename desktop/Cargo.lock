@@ -802,6 +802,7 @@ dependencies = [
  "bongocat-config",
  "bongocat-i18n",
  "bongocat-input",
+ "bongocat-kurocat",
  "bongocat-live2d",
  "bongocat-live2d-render",
  "bongocat-log",
@@ -823,6 +824,7 @@ dependencies = [
  "embed-resource",
  "gpui-kit",
  "gpui-pre-reqwest-client",
+ "image",
  "serde",
  "serde_json",
  "tempfile",
@@ -867,6 +869,15 @@ dependencies = [
  "schemars",
  "serde",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "bongocat-kurocat"
+version = "0.1.9"
+dependencies = [
+ "bongocat-render",
+ "image",
+ "tempfile",
 ]
 
 [[package]]
@@ -1096,6 +1107,7 @@ version = "0.1.9"
 dependencies = [
  "bongocat-audio",
  "bongocat-input",
+ "bongocat-kurocat",
  "bongocat-live2d",
  "bongocat-live2d-playback",
  "bongocat-live2d-render",

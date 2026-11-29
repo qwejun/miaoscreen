@@ -133,6 +133,12 @@ fn frame_pacer_keeps_the_cadence_on_the_configured_rate() {
 
 #[test]
 fn runtime_worker_frame_pacing_reaches_the_configured_maximum_fps() {
+    // Drives a real model package through the runtime, which a build
+    // without the Cubism Core cannot load. A fact about the build, not a
+    // regression: the build warning says it once for the whole run.
+    if !bongocat_live2d::CUBISM_CORE_LINKED {
+    return;
+    }
     // A frame source that waits a whole interval after each frame only ever
     // reaches `interval + work`; at the 60 FPS default that measured 48.6
     // frames per second before `FramePacer`. The tolerance keeps the guard

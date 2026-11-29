@@ -23,6 +23,35 @@ pub(crate) fn input_bindings_for_committed_model(model: &CommittedModel) -> Inpu
     )
 }
 
+/// The bindings of a model that paints its own keyboard instead of shipping one.
+///
+/// A package is asked which controls its artwork covers, and a press for a
+/// control it does not cover is dropped before it reaches the model. The
+/// procedural cat has no artwork to consult: it draws all sixty-three keys of a
+/// full board, so every key of the Keyboard/Keypad page is bound — and each one
+/// belongs to the paw whose half of the board it sits on, which is the same
+/// hand table the painter reaches across.
+///
+/// A key outside that page stays unbound, which is what keeps a shortcut key or
+/// the globe key from moving a paw towards a keycap the cat cannot see.
+pub(crate) fn input_bindings_for_procedural_model() -> InputBindings {
+    let mut key_hands = BTreeMap::new();
+    for usage in 0..=0xe7 {
+        let Some(key) = bongocat_kurocat::keymap::from_hid(usage) else {
+            continue;
+        };
+        let side = if bongocat_kurocat::keymap::prefers_viewer_left_paw(key) {
+            HandSide::Left
+        } else {
+            HandSide::Right
+        };
+        key_hands.insert(PhysicalKey::from_hid_usage(usage), side);
+    }
+    // The cat has no gamepad artwork, so no button reaches it: an unbound button
+    // is dropped by the same rule that drops an unbound key.
+    InputBindings::new(key_hands)
+}
+
 /// The key images decide which keys the model may react to at all.
 ///
 /// A key the model cannot draw is left unbound on purpose:

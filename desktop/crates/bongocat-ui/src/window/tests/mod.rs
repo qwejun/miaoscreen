@@ -55,6 +55,7 @@ fn model_entry(
         availability,
         directory: None,
         cover: None,
+        skins: Vec::new(),
     }
 }
 

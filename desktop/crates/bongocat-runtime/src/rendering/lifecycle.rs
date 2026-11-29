@@ -22,6 +22,8 @@ impl RuntimeRenderer {
             next_transport_sequence: 0,
             active: None,
             pending: None,
+            procedural: None,
+            procedural_pending: None,
         }
     }
 }

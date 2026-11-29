@@ -4,6 +4,12 @@ use super::*;
 
 #[test]
 fn automatic_effects_match_reference_breath_and_eye_blink() {
+    // Loading a model is exactly what a build without the Core cannot do, and
+    // this is the only reason the test would fail on such a build. Skipping is
+    // not hiding a regression: the run says so, once, in the build warning.
+    if !crate::CUBISM_CORE_LINKED {
+        return;
+    }
     use bongocat_model::{ModelId, ModelPackageLimits, PresetModelCatalog};
     use std::path::Path;
 
@@ -78,6 +84,12 @@ fn automatic_effects_match_reference_breath_and_eye_blink() {
 
 #[test]
 fn reference_breath_does_not_require_a_model_group() {
+    // Loading a model is exactly what a build without the Core cannot do, and
+    // this is the only reason the test would fail on such a build. Skipping is
+    // not hiding a regression: the run says so, once, in the build warning.
+    if !crate::CUBISM_CORE_LINKED {
+        return;
+    }
     use bongocat_model::{ModelId, ModelPackageLimits, PresetModelCatalog};
     use std::path::Path;
 
@@ -150,6 +162,12 @@ fn reference_breath_does_not_require_a_model_group() {
 
 #[test]
 fn all_preset_models_expose_the_automatic_effect_parameter_contract() {
+    // Loading a model is exactly what a build without the Core cannot do, and
+    // this is the only reason the test would fail on such a build. Skipping is
+    // not hiding a regression: the run says so, once, in the build warning.
+    if !crate::CUBISM_CORE_LINKED {
+        return;
+    }
     use bongocat_model::{ModelId, ModelPackageLimits, PresetModelCatalog};
     use std::path::Path;
 

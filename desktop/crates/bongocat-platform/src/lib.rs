@@ -137,6 +137,17 @@ pub fn pick_model_cover(
     model_source_picker::pick_model_cover(on_complete)
 }
 
+/// Let the user choose the picture behind the cat on the round panel.
+///
+/// A separate entry point from the cover picker only because of its filter: the
+/// cover travels inside a model package and is always a PNG, while a background
+/// is whatever photograph the person has.
+pub fn pick_picture(
+    on_complete: impl FnOnce(Result<ModelSourcePickerOutcome, ModelSourcePickerError>) + Send + 'static,
+) -> Result<(), ModelSourcePickerError> {
+    model_source_picker::pick_picture(on_complete)
+}
+
 pub fn startup_item_state(
     environment: StartupItemEnvironment,
 ) -> Result<StartupItemState, StartupItemError> {
